@@ -1,0 +1,19 @@
+Soluções:
+1️⃣ Ignorar o warning (mais comum):
+python# Adicione no seu settings.py ou configuração do Celery
+import warnings
+from celery.exceptions import AlwaysEagerIgnored
+
+warnings.filterwarnings('ignore', category=AlwaysEagerIgnored)
+2️⃣ Usar apply_async() se quiser respeitar always_eager:
+pythonfrom celery import current_app
+
+# Em vez de:
+result = current_app.send_task(task.task, args=args, kwargs=kwargs)
+
+# Use:
+celery_task = current_app.tasks[task.task]
+result = celery_task.apply_async(args=args, kwargs=kwargs)
+3️⃣ Remover task_always_eager das configurações:
+python# No seu settings.py, remova ou comente:
+# CELERY_TASK_ALWAYS_EAGER = True
